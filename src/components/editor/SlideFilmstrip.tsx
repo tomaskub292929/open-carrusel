@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Trash2, Undo2, GripVertical } from "lucide-react";
+import { Plus, Trash2, Undo2, GripVertical, Pencil } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -30,6 +30,7 @@ interface SlideFilmstripProps {
   onUndoSlide?: (slideId: string) => void;
   onAddSlideRequest?: () => void;
   onReorderSlides?: (slideIds: string[]) => void;
+  onEditSlide?: (slideId: string) => void;
   isGenerating?: boolean;
 }
 
@@ -43,6 +44,7 @@ function SortableSlideThumb({
   onSelect,
   onDelete,
   onUndo,
+  onEdit,
 }: {
   slide: Slide;
   index: number;
@@ -53,6 +55,7 @@ function SortableSlideThumb({
   onSelect: () => void;
   onDelete?: () => void;
   onUndo?: () => void;
+  onEdit?: () => void;
 }) {
   const {
     attributes,
@@ -105,6 +108,20 @@ function SortableSlideThumb({
 
       {/* Hover actions */}
       <div className="absolute -top-1 -right-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+        {onEdit && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-5 w-5 bg-white shadow-sm border border-border rounded-full text-accent hover:text-accent"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit();
+            }}
+            aria-label={`Edit slide ${index + 1}`}
+          >
+            <Pencil className="h-2.5 w-2.5" />
+          </Button>
+        )}
         {onUndo && slide.previousVersions.length > 0 && (
           <Button
             variant="ghost"
@@ -152,6 +169,7 @@ export function SlideFilmstrip({
   onUndoSlide,
   onAddSlideRequest,
   onReorderSlides,
+  onEditSlide,
   isGenerating,
 }: SlideFilmstripProps) {
   const { width: slideW, height: slideH } = DIMENSIONS[aspectRatio];
@@ -213,6 +231,7 @@ export function SlideFilmstrip({
                 onSelect={() => onActiveChange(index)}
                 onDelete={onDeleteSlide ? () => onDeleteSlide(slide.id) : undefined}
                 onUndo={onUndoSlide ? () => onUndoSlide(slide.id) : undefined}
+                onEdit={onEditSlide ? () => onEditSlide(slide.id) : undefined}
               />
             ))}
           </SortableContext>

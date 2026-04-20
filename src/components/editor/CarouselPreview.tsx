@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SlideRenderer } from "./SlideRenderer";
 import { SafeZoneOverlay } from "./SafeZoneOverlay";
+import { InlineTextEditor } from "./InlineTextEditor";
 import type { Slide, AspectRatio } from "@/types/carousel";
 
 interface CarouselPreviewProps {
@@ -13,6 +14,8 @@ interface CarouselPreviewProps {
   activeIndex: number;
   onActiveChange: (index: number) => void;
   showSafeZones?: boolean;
+  carouselId?: string;
+  onSlideUpdate?: () => void;
 }
 
 export function CarouselPreview({
@@ -21,6 +24,8 @@ export function CarouselPreview({
   activeIndex,
   onActiveChange,
   showSafeZones = false,
+  carouselId,
+  onSlideUpdate,
 }: CarouselPreviewProps) {
   const slide = slides[activeIndex];
   const prevIndexRef = useRef(activeIndex);
@@ -71,6 +76,17 @@ export function CarouselPreview({
             html={slide.html}
             aspectRatio={aspectRatio}
             style={{ width: "100%", height: "100%" }}
+            overlay={carouselId && onSlideUpdate
+              ? (scale) => (
+                <InlineTextEditor
+                  slide={slide}
+                  carouselId={carouselId}
+                  scale={scale}
+                  onSaved={onSlideUpdate}
+                />
+              )
+              : undefined
+            }
           />
           <SafeZoneOverlay aspectRatio={aspectRatio} visible={showSafeZones} />
         </div>

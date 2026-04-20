@@ -71,8 +71,6 @@ export async function POST(request: NextRequest) {
     "Read",
     "--max-budget-usd",
     "1.00",
-    "--name",
-    "carrusel-chat",
   ];
 
   if (sessionId) {

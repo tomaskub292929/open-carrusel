@@ -42,6 +42,17 @@ const POPULAR_FONTS = [
   { name: "JetBrains Mono", category: "monospace" },
   { name: "Fira Code", category: "monospace" },
   { name: "Space Mono", category: "monospace" },
+  // Korean fonts
+  { name: "Noto Sans KR", category: "sans-serif" },
+  { name: "Nanum Gothic", category: "sans-serif" },
+  { name: "Nanum Myeongjo", category: "serif" },
+  { name: "Nanum Pen Script", category: "handwriting" },
+  { name: "Black Han Sans", category: "sans-serif" },
+  { name: "Jua", category: "sans-serif" },
+  { name: "Do Hyeon", category: "sans-serif" },
+  { name: "Gmarket Sans", category: "sans-serif" },
+  { name: "Poor Story", category: "display" },
+  { name: "Cute Font", category: "display" },
 ];
 
 export async function GET() {

@@ -15,6 +15,7 @@ import { ExportButton } from "@/components/editor/ExportButton";
 import { CaptionPanel } from "@/components/editor/CaptionPanel";
 import { SafeZoneOverlay } from "@/components/editor/SafeZoneOverlay";
 import { FullscreenPreview } from "@/components/editor/FullscreenPreview";
+import { SlideEditPanel } from "@/components/editor/SlideEditPanel";
 import type { Carousel, AspectRatio } from "@/types/carousel";
 
 interface PageProps {
@@ -32,6 +33,7 @@ export default function CarouselEditorPage({ params }: PageProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [showSafeZones, setShowSafeZones] = useState(false);
   const [showFullscreen, setShowFullscreen] = useState(false);
+  const [editingSlideIndex, setEditingSlideIndex] = useState<number | null>(null);
 
   // Confirm dialog state
   const [confirmState, setConfirmState] = useState<{
@@ -164,6 +166,15 @@ export default function CarouselEditorPage({ params }: PageProps) {
     [id, fetchCarousel]
   );
 
+  const handleEditSlide = useCallback(
+    (slideId: string) => {
+      if (!carousel) return;
+      const idx = carousel.slides.findIndex((s) => s.id === slideId);
+      if (idx !== -1) setEditingSlideIndex(idx);
+    },
+    [carousel]
+  );
+
   const handleAddSlideRequest = useCallback(() => {
     setChatOpen(true);
     // Focus chat input after a tick (to let panel render)
@@ -212,6 +223,22 @@ export default function CarouselEditorPage({ params }: PageProps) {
           }
         }}
       />
+
+      {/* Slide edit panel */}
+      {editingSlideIndex !== null && carousel.slides[editingSlideIndex] && (
+        <SlideEditPanel
+          key={carousel.slides[editingSlideIndex].id}
+          slide={carousel.slides[editingSlideIndex]}
+          slideIndex={editingSlideIndex}
+          totalSlides={carousel.slides.length}
+          carouselId={id}
+          aspectRatio={carousel.aspectRatio}
+          open
+          onClose={() => setEditingSlideIndex(null)}
+          onSaved={fetchCarousel}
+          onNavigate={(idx) => setEditingSlideIndex(idx)}
+        />
+      )}
 
       {/* Fullscreen preview */}
       <FullscreenPreview
@@ -323,6 +350,8 @@ export default function CarouselEditorPage({ params }: PageProps) {
             activeIndex={activeSlide}
             onActiveChange={setActiveSlide}
             showSafeZones={showSafeZones}
+            carouselId={id}
+            onSlideUpdate={fetchCarousel}
           />
 
           {/* Caption panel */}
@@ -343,6 +372,7 @@ export default function CarouselEditorPage({ params }: PageProps) {
         onUndoSlide={handleUndoSlide}
         onAddSlideRequest={handleAddSlideRequest}
         onReorderSlides={handleReorderSlides}
+        onEditSlide={handleEditSlide}
         isGenerating={isGenerating}
       />
     </div>

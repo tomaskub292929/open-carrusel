@@ -10,6 +10,7 @@ interface SlideRendererProps {
   aspectRatio: AspectRatio;
   className?: string;
   style?: React.CSSProperties;
+  overlay?: (scale: number) => React.ReactNode;
 }
 
 export function SlideRenderer({
@@ -17,6 +18,7 @@ export function SlideRenderer({
   aspectRatio,
   className,
   style,
+  overlay,
 }: SlideRendererProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
@@ -93,6 +95,11 @@ export function SlideRenderer({
               pointerEvents: "none",
             }}
           />
+          {overlay && (
+            <div style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+              {overlay(scale)}
+            </div>
+          )}
         </div>
       )}
     </div>
